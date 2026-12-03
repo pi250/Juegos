@@ -1886,6 +1886,8 @@ const Net = {
     this.active = true;
     this._lastPong = Date.now();
     this._startHeartbeat();
+    this._sendRaw({ type: '_ping', data: Date.now() });
+    updateRoomUI();
   },
 
   // Latido: los invitados miden el ping y detectamos conexiones caídas
@@ -2016,7 +2018,7 @@ const Net = {
       if (type === 'bye') { this._hostGone(true); return; }
       if (type === 'full') { this._acceptWait?.rej('La sala está llena.'); return; }
       if (type === 'roster') {
-        this._acceptWait?.res();
+        if (this._acceptWait) { this.active = true; this._acceptWait.res(); }
         if (data.quick) this.quickGame = data.game;
         this.players = data.players || [];
         const changedGame = this.game !== data.game;
